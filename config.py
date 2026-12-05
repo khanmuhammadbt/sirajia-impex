@@ -16,6 +16,11 @@ if database_uri:
 
 class Config:
     SQLALCHEMY_DATABASE_URI = database_uri
+    SQLALCHEMY_ENGINE_OPTIONS = (
+        {'pool_pre_ping': True, 'pool_recycle': 300}
+        if database_uri and database_uri.startswith('postgresql')
+        else {}
+    )
     SECRET_KEY = os.environ.get('SECRET_KEY')
 
     SQLALCHEMY_TRACK_MODIFICATIONS = False

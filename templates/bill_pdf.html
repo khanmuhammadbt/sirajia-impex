@@ -44,13 +44,12 @@
         .desc-col .field-value { text-align: left; padding-left: 5px; }
 
         .footer-section { width: 100%; margin-top: 3mm; border-collapse: collapse; }
-        .footer-section > tbody > tr > td { width: 50%; vertical-align: top; }
-        .footer-table { width: 100%; margin: 0; border-collapse: collapse; }
-        .footer-table td { padding: 2px; }
-        .label-box { background-color: #800000; color: white; padding: 4px; width: 35%;
-                     text-align: center; font-weight: bold; font-size: 8px; }
-        .val-box { border: 1px solid #000; height: 18px; }
-        .val-box .field-value { height: 100%; padding-left: 3px; border: none; font-weight: bold; font-size: 8px;}
+        .footer-section td { padding: 2px; vertical-align: top; }
+        .footer-label { background-color: #800000; color: white; padding: 4px;
+                        text-align: center; font-weight: bold; font-size: 8px; }
+        .footer-value { border: 1px solid #000; height: 18px; padding-left: 3px;
+                        font-weight: bold; font-size: 8px; }
+        .footer-gap { border: 0; }
 
         .no-print-btn { text-align: center; margin: 20px 0; }
         button { padding: 10px 20px; background: #2e3192; color: white; border: none; font-weight: bold; }
@@ -142,20 +141,25 @@
 
     <table class="footer-section">
         <tr>
-            <td>
-                <table class="footer-table">
-                    <tr><td class="label-box">INVOICE NO</td><td class="val-box">{{ bill.invoice_no or '' }}</td></tr>
-                    <tr><td class="label-box">SIGNATURE</td><td class="val-box"></td></tr>
-                    <tr><td class="label-box">RECEIVED BY</td><td class="val-box"></td></tr>
-                </table>
-            </td>
-            <td>
-                <table class="footer-table">
-                    <tr><td class="label-box">TOTAL</td><td class="val-box">{{ '%.2f'|format(total_amount) }}</td></tr>
-                    <tr><td class="label-box">TAX (%)</td><td class="val-box">{{ '%.2f'|format(tax_amount) }}</td></tr>
-                    <tr><td class="label-box">GROSS</td><td class="val-box">{{ '%.2f'|format(gross_amount) }}</td></tr>
-                </table>
-            </td>
+            <td class="footer-label" width="18%">INVOICE NO</td>
+            <td class="footer-value" width="29%">{{ bill.invoice_no or '' }}</td>
+            <td class="footer-gap" width="4%"></td>
+            <td class="footer-label" width="18%">TOTAL</td>
+            <td class="footer-value" width="31%">{{ '%.2f'|format(total_amount) }}</td>
+        </tr>
+        <tr>
+            <td class="footer-label">SIGNATURE</td>
+            <td class="footer-value"></td>
+            <td class="footer-gap"></td>
+            <td class="footer-label">TAX (%)</td>
+            <td class="footer-value">{{ '%.2f'|format(tax_amount) }}</td>
+        </tr>
+        <tr>
+            <td class="footer-label">RECEIVED BY</td>
+            <td class="footer-value"></td>
+            <td class="footer-gap"></td>
+            <td class="footer-label">GROSS</td>
+            <td class="footer-value">{{ '%.2f'|format(gross_amount) }}</td>
         </tr>
     </table>
 

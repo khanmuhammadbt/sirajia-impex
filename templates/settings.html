@@ -126,7 +126,7 @@ input[type="number"]:focus {
                        step="0.01" 
                        id="sales_tax" 
                        name="sales_tax" 
-                       value="{{ setting.tax }}" 
+                       value="{{ setting.sales_tax if setting else 0 }}"
                        placeholder="0.00"
                        required>
                 <span class="input-suffix">%</span>

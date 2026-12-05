@@ -10,8 +10,8 @@ from .. import main_bp
 def settings():
     if 'username' not in session:
         return redirect(url_for('auth.login'))
-    settings = setting.query.first()
-    return render_template('settings.html', setting=setting)
+    sales_tax_setting = setting.query.first()
+    return render_template('settings.html', setting=sales_tax_setting)
 
 @main_bp.route('/setting_sales_tax', methods=['POST'])
 def setting_sales_tax():
