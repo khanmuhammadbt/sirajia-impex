@@ -53,5 +53,4 @@ def generate_record_pdf():
         with open(image_path, 'rb') as img_file:
             image_base64 = base64.b64encode(img_file.read()).decode('utf-8')
     rendered = render_template('record_pdf.html', records=records, payments_by_bill=payments_by_bill, logo_data=image_base64)
-    make_pdf(rendered, 'static/pdf/record_pdf.pdf', 'A4')
-    return send_file('static/pdf/record_pdf.pdf', as_attachment=True)
+    return send_file(make_pdf(rendered), mimetype='application/pdf', as_attachment=True, download_name='record_pdf.pdf')

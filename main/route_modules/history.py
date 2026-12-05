@@ -40,12 +40,8 @@ def generate_previous_bill_pdf():
     if os.path.exists(image_path):
         with open(image_path, 'rb') as img_file:
             image_base64 = base64.b64encode(img_file.read()).decode('utf-8')
-    rendered = render_template('bill_pdf.html', bill_items=bill_items, company=bill.company, bill_no=bill.bill_no, logo_data=image_base64, setting=db.session.query(setting).first())
-    pdf_dir = os.path.join(current_app.root_path, 'static', 'pdf')
-    os.makedirs(pdf_dir, exist_ok=True)
-    pdf_file = os.path.join(pdf_dir, 'previous_bill.pdf')
-    make_pdf(rendered, pdf_file, 'A5')
-    return send_file(pdf_file, as_attachment=True)
+    rendered = render_template('bill_pdf.html', bill=bill, bill_items=bill_items, company=bill.company, bill_no=bill.bill_no, logo_data=image_base64, setting=db.session.query(setting).first(), pdf_mode=True)
+    return send_file(make_pdf(rendered), mimetype='application/pdf', as_attachment=True, download_name='previous_bill.pdf')
 
 @main_bp.route('/print_previous_bill', methods=['POST'])
 def print_previous_bill():
@@ -55,7 +51,7 @@ def print_previous_bill():
     if found is None:
         return redirect(url_for('main.previous_bills'))
     bill, bill_items = found
-    return render_template('bill_pdf.html', bill_items=bill_items, company=bill.company, bill_no=bill.bill_no, setting=db.session.query(setting).first())
+    return render_template('bill_pdf.html', bill=bill, bill_items=bill_items, company=bill.company, bill_no=bill.bill_no, setting=db.session.query(setting).first())
 
 @main_bp.route('/delete_previous_bill', methods=['POST'])
 def delete_previous_bill():

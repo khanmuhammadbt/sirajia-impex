@@ -1,6 +1,6 @@
 from datetime import datetime
 from flask import flash, redirect, render_template, request, session, url_for
-from sqlalchemy import func, update
+from sqlalchemy import update
 from extensions import db
 from model.data import company_data, data, payment_data
 from .. import main_bp
@@ -42,10 +42,8 @@ def add_credit_terms():
         return redirect(url_for('main.credit_terms'))
     new_payment = payment_data(company_id=company.id, check_no=check_no, payment=float(payment), given_date=given_date_value, clear_date=clear_date_value)
     db.session.add(new_payment)
-    db.session.commit()
-    flash('Payment details saved successfully!', 'success')
     payment = float(payment)
-    payment_status = data.query.filter(data.company_id == company.id, data.payment_status.in_(['unpaid', 'partial'])).group_by(data.bill_no).order_by(func.min(data.id)).all()
+    payment_status = data.query.filter(data.company_id == company.id, data.payment_status.in_(['unpaid', 'partial'])).order_by(data.id).all()
     overpayment_item = payment_status[-1] if payment_status else data.query.filter(data.company_id == company.id).order_by(data.id.desc()).first()
     last_applied_amount = 0
     for item in payment_status:
@@ -70,4 +68,5 @@ def add_credit_terms():
             new_payment.bill_id = overpayment_item.id
         db.session.execute(update(data).where(data.id == overpayment_item.id).values(payment_status='paid', paid_amount=float(overpayment_item.paid_amount or 0) + last_applied_amount + payment, payment=float(overpayment_item.payment or 0) + last_applied_amount + payment, clear_date=clear_date_value, check_no=check_no))
     db.session.commit()
+    flash('Payment details saved successfully!', 'success')
     return redirect(url_for('main.credit_terms'))

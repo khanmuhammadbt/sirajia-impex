@@ -1,11 +1,26 @@
-from playwright.sync_api import sync_playwright
+from io import BytesIO
+import os
 
-def generate_pdf(rendered, pdf_file, format):
-    with sync_playwright() as p:
-        browser = p.chromium.launch()
-        page = browser.new_page()
-        page.set_content(rendered)
-        # Wait for loads ensures images are ready
-        page.wait_for_load_state("networkidle") 
-        page.pdf(path=pdf_file, format=format)
-        browser.close()
+from flask import current_app
+from xhtml2pdf import pisa
+
+
+def _resolve_static_resource(uri, *_):
+    static_prefix = '/static/'
+    if uri.startswith(static_prefix):
+        return os.path.join(current_app.static_folder, uri[len(static_prefix):])
+    return uri
+
+
+def generate_pdf(rendered):
+    pdf_file = BytesIO()
+    result = pisa.CreatePDF(
+        rendered,
+        dest=pdf_file,
+        encoding='utf-8',
+        link_callback=_resolve_static_resource,
+    )
+    if result.err:
+        raise RuntimeError(f'PDF generation failed with {result.err} error(s)')
+    pdf_file.seek(0)
+    return pdf_file

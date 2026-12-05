@@ -79,6 +79,4 @@ def generate_lager_pdf():
     if company_filter != 'all':
         ledger_entries = [entry for entry in ledger_entries if (entry['item'].company_name if entry['kind'] == 'bill' else entry['item'].company.name) == company_filter]
     rendered = render_template('lager_pdf.html', ledger_entries=ledger_entries)
-    pdf_file = 'static/pdf/lager_pdf.pdf'
-    make_pdf(rendered, pdf_file, 'A4')
-    return send_file(pdf_file, as_attachment=True)
+    return send_file(make_pdf(rendered), mimetype='application/pdf', as_attachment=True, download_name='lager_pdf.pdf')

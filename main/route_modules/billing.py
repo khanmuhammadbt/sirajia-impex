@@ -74,7 +74,14 @@ def _bill_pdf_response(bill, include_logo):
     if not items:
         flash('No items found for the latest bill.', 'error')
         return redirect(url_for('main.bill'))
-    values = {'bill_items': items, 'company': bill.company, 'bill_no': bill.bill_no, 'setting': db.session.query(setting).first()}
+    values = {
+        'bill': bill,
+        'bill_items': items,
+        'company': bill.company,
+        'bill_no': bill.bill_no,
+        'setting': db.session.query(setting).first(),
+        'pdf_mode': include_logo,
+    }
     if include_logo:
         image_path = os.path.join(current_app.root_path, 'static', 'img', 'sirajia_impex_logo.png')
         image_base64 = ''
@@ -95,9 +102,7 @@ def generate_pdf():
     rendered = _bill_pdf_response(last_bill, True)
     if not isinstance(rendered, str):
         return rendered
-    pdf_file = 'static/pdf/bill_pdf.pdf'
-    make_pdf(rendered, pdf_file, 'A5')
-    return send_file(pdf_file, as_attachment=True)
+    return send_file(make_pdf(rendered), mimetype='application/pdf', as_attachment=True, download_name='bill_pdf.pdf')
 
 @main_bp.route('/print_bill')
 def print_bill():

@@ -20,7 +20,7 @@ def dashboard():
 def pending():
     if 'username' not in session:
         return redirect(url_for('auth.login'))
-    bills = db.session.query(data).filter(data.invoice_no.is_(None)).group_by(data.bill_no).all()
+    bills = db.session.query(data).filter(data.invoice_no.is_(None)).order_by(data.id).all()
     return render_template('pending.html', bills=bills)
 
 @main_bp.route('/pending_bill', methods=['POST'])
