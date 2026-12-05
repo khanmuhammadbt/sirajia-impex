@@ -45,7 +45,7 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
 Create a `.env` file in the project root. At minimum, set a stable secret key and admin credentials:
 
 ```env
-DATABASE_URI=<Neon-provided PostgreSQL connection string>
+DATABASE_URL=<Neon-provided PostgreSQL connection string>
 SECRET_KEY=replace-with-a-long-random-secret
 ADMIN_USERNAME=Admin
 ADMIN_PASSWORD_HASH=your-werkzeug-password-hash
@@ -53,7 +53,7 @@ ADMIN_PASSWORD_HASH=your-werkzeug-password-hash
 
 `ADMIN_PASSWORD_HASH` must be a Werkzeug password hash, not a plain-text password. Local SQLite startup creates the admin user when this value is configured; PostgreSQL startup does not insert an admin row.
 
-For PostgreSQL, the app uses `psycopg2` and requires SSL; `sslmode=require` is added when the connection string does not specify an SSL mode. PostgreSQL tables are managed with Flask-Migrate and are not created automatically at application startup. The existing local SQLite database remains available for local development and retains its legacy initialization behavior.
+Set `DATABASE_URL` in the Vercel project's environment settings; it takes precedence over the legacy `DATABASE_URI` variable. Keep the connection string in environment variables, not source control. For PostgreSQL, the app requires SSL; `sslmode=require` is added when the connection string does not specify an SSL mode. Both psycopg 3 and psycopg2 URLs are supported. PostgreSQL tables are managed with Flask-Migrate and are not created automatically at application startup. The existing local SQLite database remains available for local development and retains its legacy initialization behavior.
 
 ## Database migrations
 
@@ -63,7 +63,7 @@ Activate the project virtual environment and install the listed dependencies bef
 python -m pip install -r requirements.txt
 ```
 
-The migration repository and initial migration are already included; do not run `flask db init` for this checkout. Apply the migration to the database selected by `DATABASE_URI`:
+The migration repository and initial migration are already included; do not run `flask db init` for this checkout. Apply the migration to the database selected by `DATABASE_URL` (or legacy `DATABASE_URI`):
 
 ```powershell
 python -m flask --app app db upgrade

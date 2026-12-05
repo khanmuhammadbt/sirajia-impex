@@ -4,7 +4,7 @@ from sqlalchemy.engine import make_url
 
 load_dotenv()
 
-database_uri = os.environ.get('DATABASE_URI')
+database_uri = os.environ.get('DATABASE_URL') or os.environ.get('DATABASE_URI')
 if database_uri:
     database_url = make_url(database_uri)
     if database_url.drivername == 'postgres':
