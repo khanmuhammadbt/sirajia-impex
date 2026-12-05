@@ -1,4 +1,4 @@
-from datetime import date as dt_date
+from datetime import datetime
 from flask import flash, redirect, render_template, request, session, url_for
 from sqlalchemy import func, update
 from extensions import db
@@ -10,7 +10,7 @@ def _parse_credit_date(value):
         return None
     for date_format in ('%Y-%m-%d', '%d-%m-%Y'):
         try:
-            return dt_date.strptime(value, date_format)
+            return datetime.strptime(value, date_format).date()
         except ValueError:
             continue
     raise ValueError('Invalid credit-term date')
